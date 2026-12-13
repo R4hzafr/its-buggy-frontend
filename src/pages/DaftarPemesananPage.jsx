@@ -32,7 +32,7 @@ export default function DaftarPemesananPage() {
     setLoading(true);
     setError("");
     const [sortBy, order] = sort.split(":");
-    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), sortBy, order });
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), sort: sortBy, order });
     if (search.trim()) params.set("search", search.trim());
     if (status !== "SEMUA") params.set("status", status);
     if (buggyId) params.set("buggyId", buggyId);
@@ -42,7 +42,7 @@ export default function DaftarPemesananPage() {
         const list = Array.isArray(result) ? result : result?.items || result?.data || result?.pemesanan || [];
         if (!active) return;
         setRows(Array.isArray(list) ? list : []);
-        const meta = result?.pagination || result?.meta || result;
+        const meta = body?.meta || result?.pagination || result?.meta || result;
         const total = Number(meta?.total ?? meta?.totalItems ?? list.length);
         setPagination({ total, totalPages: Number(meta?.totalPages ?? meta?.lastPage ?? Math.max(1, Math.ceil(total / PAGE_SIZE))) });
       })

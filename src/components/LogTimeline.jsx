@@ -29,9 +29,13 @@ export default function LogTimeline({ logs = [] }) {
           {log.keterangan && (
             <p className="text-sm text-slate-600">{log.keterangan}</p>
           )}
-          {log.slotSebelum != null && log.slotSesudah != null && (
+          {log.slotSebelum != null && log.slotSesudah != null ? (
             <p className="text-xs text-slate-500">
               Slot: {log.slotSebelum} → {log.slotSesudah}
+            </p>
+          ) : log.sisaSlotAkhir != null && (
+            <p className="text-xs text-slate-500">
+              Perubahan slot: {log.perubahanSlot > 0 ? `+${log.perubahanSlot}` : log.perubahanSlot ?? 0} · Sisa slot: {log.sisaSlotAkhir}
             </p>
           )}
           <time className="text-xs text-slate-400">

@@ -174,7 +174,7 @@ export default function DetailPemesananPage() {
               {penumpang.map((p, i) => (
                 <tr key={p.id ?? i} className="border-t border-slate-100">
                   <td className="py-2 pr-4">{i + 1}</td>
-                  <td className="py-2 pr-4">{p.nama}</td>
+                  <td className="py-2 pr-4">{p.namaPenumpang || p.nama || "-"}</td>
                   <td className="py-2 font-mono">{p.nrp}</td>
                 </tr>
               ))}
