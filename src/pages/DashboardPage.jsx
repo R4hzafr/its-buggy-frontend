@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, unwrap } from "../lib/api";
 import StatusBadge from "../components/StatusBadge";
+import { useAuth } from "../lib/auth";
 
 const REFRESH_MS = 5000;
 
@@ -53,6 +54,7 @@ function formatEta(seconds) {
 }
 
 export default function DashboardPage() {
+  const { isSopir } = useAuth();
   const [buggyOptions, setBuggyOptions] = useState([]);
   const [buggyId, setBuggyId] = useState("");
   const [summary, setSummary] = useState(null);
@@ -258,12 +260,14 @@ export default function DashboardPage() {
             ↻ Muat ulang
           </button>
 
-          <Link
-            to="/pemesanan/tambah"
-            className="rounded-lg bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#9E0B22] transition-colors"
-          >
-            + Pesan Buggy
-          </Link>
+          {!isSopir && (
+            <Link
+              to="/pemesanan/tambah"
+              className="rounded-lg bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#9E0B22] transition-colors"
+            >
+              + Pesan Buggy
+            </Link>
+          )}
         </div>
       </header>
 
@@ -346,14 +350,16 @@ export default function DashboardPage() {
                         </span>
                         <span className="font-bold text-[#0F172A]">{unit.namaBuggy}</span>
                       </div>
-                      <button
-                        type="button"
-                        disabled={!unit.statusAktif}
-                        onClick={() => advanceStop(unit.id, unit.stops.length)}
-                        className="rounded-lg border border-[#C8102E] bg-white px-2.5 py-1 text-xs font-semibold text-[#C8102E] hover:bg-[#FDF2F4] disabled:opacity-40 transition-colors"
-                      >
-                        Lanjut halte →
-                      </button>
+                      {isSopir && (
+                        <button
+                          type="button"
+                          disabled={!unit.statusAktif}
+                          onClick={() => advanceStop(unit.id, unit.stops.length)}
+                          className="rounded-lg border border-[#C8102E] bg-white px-2.5 py-1 text-xs font-semibold text-[#C8102E] hover:bg-[#FDF2F4] disabled:opacity-40 transition-colors"
+                        >
+                          Lanjut halte →
+                        </button>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs">
@@ -410,12 +416,14 @@ export default function DashboardPage() {
                 <h2 className="text-lg font-bold text-[#0F172A]">
                   Ketersediaan Slot Armada Buggy
                 </h2>
-                <Link
-                  to="/buggy"
-                  className="text-xs font-semibold text-[#C8102E] hover:underline"
-                >
-                  Kelola armada →
-                </Link>
+                {isSopir && (
+                  <Link
+                    to="/buggy"
+                    className="text-xs font-semibold text-[#C8102E] hover:underline"
+                  >
+                    Kelola armada →
+                  </Link>
+                )}
               </div>
 
               {buggies.length === 0 ? (

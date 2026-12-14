@@ -3,9 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { api, unwrap } from "../lib/api";
 import StatusBadge from "../components/StatusBadge";
 import LogTimeline from "../components/LogTimeline";
+import { useAuth } from "../lib/auth";
 
 export default function DetailPemesananPage() {
   const { id } = useParams();
+  const { isSopir } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -150,39 +152,54 @@ export default function DetailPemesananPage() {
         )}
 
         <div className="mt-5 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4">
-          {data.status === "DIAJUKAN" && (
+          {isSopir ? (
             <>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => doAction("setujui")}
-                className={`${btn} bg-[#15803D] hover:bg-emerald-800`}
-              >
-                {actionLoading ? "Memproses..." : "Setujui"}
-              </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => doAction("tolak")}
-                className={`${btn} bg-[#C8102E] hover:bg-[#9E0B22]`}
-              >
-                Tolak
-              </button>
+              {data.status === "DIAJUKAN" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => doAction("setujui")}
+                    className={`${btn} bg-[#15803D] hover:bg-emerald-800`}
+                  >
+                    {actionLoading ? "Memproses..." : "Setujui"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => doAction("tolak")}
+                    className={`${btn} bg-[#C8102E] hover:bg-[#9E0B22]`}
+                  >
+                    Tolak
+                  </button>
+                </>
+              )}
+              {data.status === "DISETUJUI" && (
+                <button
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => doAction("selesai")}
+                  className={`${btn} bg-[#C8102E] hover:bg-[#9E0B22]`}
+                >
+                  {actionLoading ? "Memproses..." : "Selesai (Turun)"}
+                </button>
+              )}
+              {(data.status === "DITOLAK" || data.status === "SELESAI") && (
+                <p className="text-sm text-[#475569]">
+                  Pemesanan sudah final, tidak ada aksi tersedia.
+                </p>
+              )}
             </>
-          )}
-          {data.status === "DISETUJUI" && (
-            <button
-              type="button"
-              disabled={actionLoading}
-              onClick={() => doAction("selesai")}
-              className={`${btn} bg-[#C8102E] hover:bg-[#9E0B22]`}
-            >
-              {actionLoading ? "Memproses..." : "Selesai (Turun)"}
-            </button>
-          )}
-          {(data.status === "DITOLAK" || data.status === "SELESAI") && (
+          ) : (
             <p className="text-sm text-[#475569]">
-              Pemesanan sudah final, tidak ada aksi tersedia.
+              {data.status === "DIAJUKAN" &&
+                "Pesanan Anda sedang menunggu konfirmasi dari Sopir / Operator Buggy."}
+              {data.status === "DISETUJUI" &&
+                "Pesanan disetujui! Silakan bersiap naik di halte asal."}
+              {data.status === "DITOLAK" &&
+                "Pesanan ditolak (slot penuh / tidak tersedia). Silakan ajukan pada unit buggy lain."}
+              {data.status === "SELESAI" &&
+                "Perjalanan selesai. Terima kasih telah menggunakan Buggy Car ITS."}
             </p>
           )}
         </div>
