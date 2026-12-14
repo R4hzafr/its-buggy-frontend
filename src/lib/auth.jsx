@@ -12,6 +12,15 @@ export const DAFTAR_NRP_MAHASISWA = Array.from(
 );
 const NRP_SET = new Set(DAFTAR_NRP_MAHASISWA);
 
+// Akun Sopir terpisah per unit Buggy (+ akun 'sopir' untuk pantau semua unit)
+export const AKUN_SOPIR = {
+  merah: { role: "SOPIR", username: "merah", buggyId: 1, kodeUnit: "B-01", namaBuggy: "Buggy Merah", label: "Sopir Merah (B-01)" },
+  biru: { role: "SOPIR", username: "biru", buggyId: 2, kodeUnit: "B-02", namaBuggy: "Buggy Biru", label: "Sopir Biru (B-02)" },
+  hijau: { role: "SOPIR", username: "hijau", buggyId: 3, kodeUnit: "B-03", namaBuggy: "Buggy Hijau", label: "Sopir Hijau (B-03)" },
+  kuning: { role: "SOPIR", username: "kuning", buggyId: 4, kodeUnit: "B-04", namaBuggy: "Buggy Kuning", label: "Sopir Kuning (B-04)" },
+  sopir: { role: "SOPIR", username: "sopir", buggyId: null, kodeUnit: null, namaBuggy: "Semua Buggy", label: "Sopir / Admin Semua" },
+};
+
 const AuthContext = createContext(null);
 
 function loadStoredUser() {
@@ -37,24 +46,23 @@ export function AuthProvider({ children }) {
       return { ok: false, message: "Password salah. Gunakan password: 12345678" };
     }
 
+    const lower = id.toLowerCase();
     let nextUser = null;
-    if (id.toLowerCase() === "sopir") {
-      nextUser = {
-        role: "SOPIR",
-        username: "sopir",
-        label: "Sopir / Operator",
-      };
+
+    if (AKUN_SOPIR[lower]) {
+      nextUser = AKUN_SOPIR[lower];
     } else if (NRP_SET.has(id)) {
       nextUser = {
         role: "PENUMPANG",
         username: id,
         nrp: id,
-        label: `Mahasiswa TI (${id})`,
+        buggyId: null,
+        label: `NRP ${id}`,
       };
     } else {
       return {
         ok: false,
-        message: "NRP tidak terdaftar. Gunakan NRP 5027251001 – 5027251129 atau username 'sopir'.",
+        message: "Akun tidak ditemukan. Gunakan 'merah', 'biru', 'hijau', 'kuning' (Sopir) atau NRP 5027251001 – 5027251129.",
       };
     }
 

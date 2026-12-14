@@ -55,13 +55,20 @@ function formatEta(seconds) {
 
 export default function DashboardPage() {
   const { user, isSopir } = useAuth();
+  const lockedBuggyId = isSopir && user?.buggyId ? String(user.buggyId) : "";
   const [buggyOptions, setBuggyOptions] = useState([]);
-  const [buggyId, setBuggyId] = useState("");
+  const [buggyId, setBuggyId] = useState(lockedBuggyId);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [slotError, setSlotError] = useState("");
+  const [slotUpdatingId, setSlotUpdatingId] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [trackingState, setTrackingState] = useState({});
+
+  useEffect(() => {
+    setBuggyId(lockedBuggyId);
+  }, [lockedBuggyId]);
 
   useEffect(() => {
     let active = true;
@@ -81,7 +88,8 @@ export default function DashboardPage() {
       if (!silent) setLoading(true);
       try {
         const params = new URLSearchParams();
-        if (buggyId) params.set("buggyId", buggyId);
+        const activeBuggyId = lockedBuggyId || buggyId;
+        if (activeBuggyId) params.set("buggyId", activeBuggyId);
         if (!isSopir && user?.nrp) params.set("nrp", user.nrp);
         const query = params.toString() ? `?${params.toString()}` : "";
         const body = await api(`/dashboard/summary${query}`);
@@ -94,7 +102,7 @@ export default function DashboardPage() {
         if (!silent) setLoading(false);
       }
     },
-    [buggyId, isSopir, user?.nrp]
+    [buggyId, lockedBuggyId, isSopir, user?.nrp]
   );
 
   useEffect(() => {
@@ -183,6 +191,23 @@ export default function DashboardPage() {
     return () => clearInterval(ticker);
   }, [trackedUnits]);
 
+  const updateBuggySlot = async (targetBuggyId, delta) => {
+    if (slotUpdatingId) return;
+    setSlotUpdatingId(targetBuggyId);
+    setSlotError("");
+    try {
+      await api(`/buggy/${targetBuggyId}/slot`, {
+        method: "PATCH",
+        body: JSON.stringify({ delta }),
+      });
+      await fetchSummary(true);
+    } catch (e) {
+      setSlotError(e.message);
+    } finally {
+      setSlotUpdatingId(null);
+    }
+  };
+
   const advanceStop = (unitId, totalStops) => {
     setTrackingState((prev) => {
       const cur = prev[unitId] || { stopIdx: 0, etaSec: 120 };
@@ -240,20 +265,22 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Filter unit buggy"
-            value={buggyId}
-            onChange={(e) => setBuggyId(e.target.value)}
-            className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-red-100"
-          >
-            <option value="">Semua unit buggy</option>
-            {buggyOptions.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.kodeUnit ? `${b.kodeUnit} — ` : ""}
-                {b.namaBuggy || `Buggy #${b.id}`}
-              </option>
-            ))}
-          </select>
+          {!lockedBuggyId && (
+            <select
+              aria-label="Filter unit buggy"
+              value={buggyId}
+              onChange={(e) => setBuggyId(e.target.value)}
+              className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-red-100"
+            >
+              <option value="">Semua unit buggy</option>
+              {buggyOptions.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.kodeUnit ? `${b.kodeUnit} — ` : ""}
+                  {b.namaBuggy || `Buggy #${b.id}`}
+                </option>
+              ))}
+            </select>
+          )}
 
           <button
             type="button"
@@ -429,6 +456,15 @@ export default function DashboardPage() {
                 )}
               </div>
 
+              {slotError && (
+                <div
+                  role="alert"
+                  className="mb-3 rounded-lg border border-red-200 bg-[#FDF2F4] px-3 py-2 text-xs text-[#9E0B22]"
+                >
+                  {slotError}
+                </div>
+              )}
+
               {buggies.length === 0 ? (
                 <p className="py-6 text-center text-sm text-[#475569]">
                   Belum ada data unit buggy.
@@ -490,6 +526,31 @@ export default function DashboardPage() {
                             style={{ width: `${pct}%` }}
                           />
                         </div>
+                        {isSopir && (
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5 text-xs">
+                            <span className="text-[#475569]">
+                              Atur penumpang di buggy ({terisi} terisi, sisa {sisa}):
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={slotUpdatingId === b.id || terisi <= 0}
+                                onClick={() => updateBuggySlot(b.id, 1)}
+                                className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-[#15803D] hover:bg-emerald-100 disabled:opacity-40"
+                              >
+                                −1 Turun (Slot +1)
+                              </button>
+                              <button
+                                type="button"
+                                disabled={slotUpdatingId === b.id || sisa <= 0}
+                                onClick={() => updateBuggySlot(b.id, -1)}
+                                className="rounded-lg border border-red-200 bg-[#FDF2F4] px-2.5 py-1 font-semibold text-[#C8102E] hover:bg-red-100 disabled:opacity-40"
+                              >
+                                +1 Naik (Slot −1)
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}

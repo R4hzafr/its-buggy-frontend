@@ -30,7 +30,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] border-t-4 border-t-[#C8102E] bg-white p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] border-t-4 border-t-[#C8102E] bg-white p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C8102E] text-base font-extrabold text-white shadow-sm">
             ITS
@@ -48,7 +48,8 @@ export default function LoginPage() {
         <div>
           <h2 className="text-lg font-bold text-[#0F172A]">Masuk ke Aplikasi</h2>
           <p className="mt-1 text-xs text-[#475569]">
-            Pilih POV <strong>Penumpang</strong> (NRP <code className="font-mono font-semibold text-[#0F172A]">5027251001</code> – <code className="font-mono font-semibold text-[#0F172A]">5027251129</code>) atau <strong>Sopir / Operator</strong> (username <code className="font-mono font-semibold text-[#C8102E]">sopir</code>).
+            <strong>Penumpang:</strong> NRP <code className="font-mono font-semibold text-[#0F172A]">5027251001</code>–<code className="font-mono font-semibold text-[#0F172A]">5027251129</code>.{" "}
+            <strong>Sopir:</strong> <code className="font-mono font-semibold text-[#C8102E]">merah</code>, <code className="font-mono font-semibold text-[#C8102E]">biru</code>, <code className="font-mono font-semibold text-[#C8102E]">hijau</code>, atau <code className="font-mono font-semibold text-[#C8102E]">kuning</code>.
           </p>
         </div>
 
@@ -58,7 +59,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <label className="block text-xs font-semibold text-[#0F172A]">
             Username Sopir / NRP Penumpang
             <input
@@ -67,7 +68,7 @@ export default function LoginPage() {
               autoFocus
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="Contoh: 5027251048 atau sopir"
+              placeholder="Contoh: 5027251048 atau merah"
               className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-red-100"
             />
           </label>
@@ -94,25 +95,36 @@ export default function LoginPage() {
 
         <div className="border-t border-[#E2E8F0] pt-4 space-y-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-            Akses Cepat Demo (1 Klik Pindah POV)
+            Akses Cepat Demo (Password: 12345678)
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => quickLogin("5027251048", "12345678")}
-              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left hover:border-[#C8102E] hover:bg-[#FDF2F4] transition-colors"
-            >
-              <span className="block text-xs font-bold text-[#0F172A]">POV Penumpang</span>
-              <span className="block font-mono text-[11px] text-[#475569]">5027251048 / 12345678</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => quickLogin("sopir", "12345678")}
-              className="rounded-lg border border-red-200 bg-[#FDF2F4] px-3 py-2 text-left hover:border-[#C8102E] hover:bg-red-100/60 transition-colors"
-            >
-              <span className="block text-xs font-bold text-[#C8102E]">POV Sopir</span>
-              <span className="block font-mono text-[11px] text-[#9E0B22]">sopir / 12345678</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => quickLogin("5027251048", "12345678")}
+            className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left hover:border-[#C8102E] hover:bg-[#FDF2F4] transition-colors flex items-center justify-between"
+          >
+            <span className="text-xs font-bold text-[#0F172A]">POV Penumpang (Mahasiswa)</span>
+            <span className="font-mono text-[11px] text-[#475569]">5027251048</span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { id: "merah", label: "Sopir Merah", unit: "B-01" },
+              { id: "biru", label: "Sopir Biru", unit: "B-02" },
+              { id: "hijau", label: "Sopir Hijau", unit: "B-03" },
+              { id: "kuning", label: "Sopir Kuning", unit: "B-04" },
+            ].map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => quickLogin(s.id, "12345678")}
+                className="rounded-lg border border-red-200 bg-[#FDF2F4] px-3 py-2 text-left hover:border-[#C8102E] hover:bg-red-100/60 transition-colors"
+              >
+                <span className="block text-xs font-bold text-[#C8102E]">{s.label}</span>
+                <span className="block font-mono text-[11px] text-[#9E0B22]">
+                  {s.id} · {s.unit}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

@@ -26,7 +26,9 @@ export default function DaftarPemesananPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("SEMUA");
-  const [buggyId, setBuggyId] = useState("");
+  const [buggyId, setBuggyId] = useState(
+    isSopir && user?.buggyId ? String(user.buggyId) : ""
+  );
   const [sort, setSort] = useState("createdAt:desc");
   const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState(null);
@@ -58,7 +60,8 @@ export default function DaftarPemesananPage() {
       });
       if (search.trim()) params.set("search", search.trim());
       if (status !== "SEMUA") params.set("status", status);
-      if (buggyId) params.set("buggyId", buggyId);
+      const effectiveBuggyId = isSopir && user?.buggyId ? String(user.buggyId) : buggyId;
+      if (effectiveBuggyId) params.set("buggyId", effectiveBuggyId);
       if (!isSopir && user?.nrp) params.set("nrp", user.nrp);
 
       try {
@@ -83,7 +86,7 @@ export default function DaftarPemesananPage() {
         if (signal.active) setLoading(false);
       }
     },
-    [search, status, buggyId, sort, page, isSopir, user?.nrp]
+    [search, status, buggyId, sort, page, isSopir, user?.nrp, user?.buggyId]
   );
 
   useEffect(() => {

@@ -64,7 +64,7 @@ export default function Navbar() {
                 : "bg-slate-100 text-[#0F172A] border border-slate-200"
             }`}
           >
-            {isSopir ? "POV Sopir" : `NRP ${user?.nrp || user?.username}`}
+            {user?.label || (isSopir ? "POV Sopir" : `NRP ${user?.nrp || user?.username}`)}
           </span>
           <button
             type="button"
