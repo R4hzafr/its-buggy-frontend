@@ -12,28 +12,28 @@ const DUMMY_TRACKING_BUGGIES = [
     kodeUnit: "B-01",
     namaBuggy: "Buggy Merah",
     statusAktif: true,
-    stops: ["Gerbang Utama ITS", "Rektorat", "Perpustakaan Pusat", "Dep. TI", "Teknik Elektro"],
+    stops: ["Masjid Manarul Ilmi", "FTEIC (Sistem Informasi - Teknik Informatika)", "FTI", "Asrama Mahasiswa"],
   },
   {
     id: 2,
     kodeUnit: "B-02",
     namaBuggy: "Buggy Biru",
     statusAktif: true,
-    stops: ["Dep. TI", "Perpustakaan Pusat", "Student Center", "Masjid Manarul Ilmi", "Asrama"],
+    stops: ["Robotika", "FTSPK (Teknik Geomatika - PWK)", "PENS", "PPNS"],
   },
   {
     id: 3,
     kodeUnit: "B-03",
     namaBuggy: "Buggy Hijau",
     statusAktif: true,
-    stops: ["Gerbang Utama ITS", "Rektorat", "Masjid Manarul Ilmi", "Student Center", "Asrama"],
+    stops: ["FTSPK (Teknik Geomatika - PWK)", "Rektorat", "FSAD", "GOR Pertamina"],
   },
   {
     id: 4,
     kodeUnit: "B-04",
     namaBuggy: "Buggy Kuning",
     statusAktif: true,
-    stops: ["Dep. TI", "Teknik Elektro", "Perpustakaan Pusat"],
+    stops: ["FTI", "RS ITS", "FTK", "FTEIC (Sistem Informasi - Teknik Informatika)", "FDKBD"],
   },
 ];
 
