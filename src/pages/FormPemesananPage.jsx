@@ -34,11 +34,10 @@ export default function FormPemesananPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api("/options/buggy"), api("/options/halte")])
-      .then(([buggyBody, halteBody]) => {
+    api("/options/buggy")
+      .then((buggyBody) => {
         if (!active) return;
         setBuggies(listFrom(buggyBody));
-        setHalte(listFrom(halteBody));
       })
       .catch((e) => active && setResourceError(e.message))
       .finally(() => active && setLoading(false));
@@ -46,6 +45,23 @@ export default function FormPemesananPage() {
       active = false;
     };
   }, []);
+
+  // Muat daftar halte khusus sesuai jalur buggy yang dipilih (naik & turun wajib di halte rutenya)
+  useEffect(() => {
+    if (!form.buggyId) {
+      setHalte([]);
+      return;
+    }
+    let active = true;
+    api(`/options/halte?buggyId=${encodeURIComponent(form.buggyId)}`)
+      .then((halteBody) => {
+        if (active) setHalte(listFrom(halteBody));
+      })
+      .catch((e) => active && setResourceError(e.message));
+    return () => {
+      active = false;
+    };
+  }, [form.buggyId]);
 
   const availableBuggies = useMemo(
     () =>
@@ -81,7 +97,13 @@ export default function FormPemesananPage() {
       return { ...current, jumlahKursi: penumpang.length, penumpang };
     });
 
-  const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const setField = (key, value) =>
+    setForm((current) => {
+      if (key === "buggyId") {
+        return { ...current, buggyId: value, halteAsalId: "", halteTujuanId: "" };
+      }
+      return { ...current, [key]: value };
+    });
 
   const swapHalte = () =>
     setForm((current) => ({
@@ -224,13 +246,17 @@ export default function FormPemesananPage() {
                 Halte Asal (Penjemputan)
                 <select
                   required
+                  disabled={!form.buggyId}
                   value={form.halteAsalId}
                   onChange={(e) => setField("halteAsalId", e.target.value)}
-                  className={fieldClass}
+                  className={`${fieldClass} disabled:cursor-not-allowed disabled:opacity-60`}
                 >
-                  <option value="">-- Pilih halte asal --</option>
+                  <option value="">
+                    {form.buggyId ? "-- Pilih halte asal di rute buggy ini --" : "-- Pilih unit buggy terlebih dahulu --"}
+                  </option>
                   {halte.map((h) => (
                     <option key={h.id} value={h.id}>
+                      {h.urutanPemberhentian ? `${h.urutanPemberhentian}. ` : ""}
                       {h.namaHalte}
                     </option>
                   ))}
@@ -251,18 +277,25 @@ export default function FormPemesananPage() {
                 Halte Tujuan
                 <select
                   required
+                  disabled={!form.buggyId}
                   value={form.halteTujuanId}
                   onChange={(e) => setField("halteTujuanId", e.target.value)}
-                  className={fieldClass}
+                  className={`${fieldClass} disabled:cursor-not-allowed disabled:opacity-60`}
                 >
-                  <option value="">-- Pilih halte tujuan --</option>
+                  <option value="">
+                    {form.buggyId ? "-- Pilih halte tujuan di rute buggy ini --" : "-- Pilih unit buggy terlebih dahulu --"}
+                  </option>
                   {halte.map((h) => (
                     <option key={h.id} value={h.id}>
+                      {h.urutanPemberhentian ? `${h.urutanPemberhentian}. ` : ""}
                       {h.namaHalte}
                     </option>
                   ))}
                 </select>
               </label>
+              <p className="text-[11px] text-[#475569]">
+                Naik dan turun penumpang wajib dilakukan di halte yang termasuk jalur unit buggy terpilih.
+              </p>
             </div>
 
             <div className="border-t border-[#E2E8F0] pt-3 space-y-3">
