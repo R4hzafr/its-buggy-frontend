@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, unwrap } from "../lib/api";
 import StatusBadge from "../components/StatusBadge";
+import PaginationBar from "../components/PaginationBar";
 
 const PAGE_SIZE = 10;
 const STATUS_TABS = [
@@ -26,6 +27,8 @@ export default function DaftarPemesananPage() {
   const [buggyId, setBuggyId] = useState("");
   const [sort, setSort] = useState("createdAt:desc");
   const [page, setPage] = useState(1);
+  const [deletingId, setDeletingId] = useState(null);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -40,28 +43,28 @@ export default function DaftarPemesananPage() {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError("");
-    const [sortBy, order] = sort.split(":");
-    const params = new URLSearchParams({
-      page: String(page),
-      limit: String(PAGE_SIZE),
-      sort: sortBy,
-      order,
-    });
-    if (search.trim()) params.set("search", search.trim());
-    if (status !== "SEMUA") params.set("status", status);
-    if (buggyId) params.set("buggyId", buggyId);
+  const fetchPemesanan = useCallback(
+    async (signal = { active: true }) => {
+      setLoading(true);
+      setError("");
+      const [sortBy, order] = sort.split(":");
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(PAGE_SIZE),
+        sort: sortBy,
+        order,
+      });
+      if (search.trim()) params.set("search", search.trim());
+      if (status !== "SEMUA") params.set("status", status);
+      if (buggyId) params.set("buggyId", buggyId);
 
-    api(`/pemesanan?${params}`)
-      .then((body) => {
+      try {
+        const body = await api(`/pemesanan?${params}`);
         const result = unwrap(body);
         const list = Array.isArray(result)
           ? result
           : result?.items || result?.data || result?.pemesanan || [];
-        if (!active) return;
+        if (!signal.active) return;
         setRows(Array.isArray(list) ? list : []);
         const meta = body?.meta || result?.pagination || result?.meta || result;
         const total = Number(meta?.total ?? meta?.totalItems ?? list.length);
@@ -71,14 +74,36 @@ export default function DaftarPemesananPage() {
             meta?.totalPages ?? meta?.lastPage ?? Math.max(1, Math.ceil(total / PAGE_SIZE))
           ),
         });
-      })
-      .catch((e) => active && setError(e.message))
-      .finally(() => active && setLoading(false));
+      } catch (e) {
+        if (signal.active) setError(e.message);
+      } finally {
+        if (signal.active) setLoading(false);
+      }
+    },
+    [search, status, buggyId, sort, page]
+  );
 
+  useEffect(() => {
+    const signal = { active: true };
+    fetchPemesanan(signal);
     return () => {
-      active = false;
+      signal.active = false;
     };
-  }, [search, status, buggyId, sort, page]);
+  }, [fetchPemesanan]);
+
+  const handleDelete = async (item) => {
+    if (!window.confirm(`Hapus pemesanan #${item.id}?`)) return;
+    setDeletingId(item.id);
+    setActionError("");
+    try {
+      await api(`/pemesanan/${item.id}`, { method: "DELETE" });
+      await fetchPemesanan();
+    } catch (e) {
+      setActionError(e.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const changeFilter = (setter) => (value) => {
     setter(value);
@@ -177,6 +202,15 @@ export default function DaftarPemesananPage() {
         </div>
       )}
 
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-[#FDF2F4] p-4 text-sm text-[#9E0B22]"
+        >
+          Gagal memproses aksi: {actionError}
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
         {loading ? (
           <div className="p-10 text-center space-y-2">
@@ -260,12 +294,24 @@ export default function DaftarPemesananPage() {
                           <StatusBadge status={item.status || "—"} />
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                          <Link
-                            to={`/pemesanan/${item.id}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#C8102E] hover:text-[#C8102E]"
-                          >
-                            Detail <span aria-hidden="true">→</span>
-                          </Link>
+                          <div className="inline-flex items-center gap-1.5">
+                            <Link
+                              to={`/pemesanan/${item.id}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#C8102E] hover:text-[#C8102E]"
+                            >
+                              Detail <span aria-hidden="true">→</span>
+                            </Link>
+                            {item.status === "DIAJUKAN" && (
+                              <button
+                                type="button"
+                                disabled={deletingId === item.id}
+                                onClick={() => handleDelete(item)}
+                                className="rounded-lg border border-red-200 bg-[#FDF2F4] px-2.5 py-1.5 text-xs font-semibold text-[#C8102E] transition-colors hover:bg-red-100 disabled:opacity-50"
+                              >
+                                {deletingId === item.id ? "Menghapus..." : "Hapus"}
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -274,37 +320,14 @@ export default function DaftarPemesananPage() {
               </table>
             </div>
 
-            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] px-4 py-3 text-sm text-[#475569]">
-              <span>
-                Menampilkan{" "}
-                <strong className="text-[#0F172A]">
-                  {pagination.total ? (page - 1) * PAGE_SIZE + 1 : 0}–
-                  {Math.min((page - 1) * PAGE_SIZE + rows.length, pagination.total)}
-                </strong>{" "}
-                dari <strong className="text-[#0F172A]">{pagination.total}</strong> pemesanan
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#C8102E] hover:text-[#C8102E] disabled:opacity-40"
-                >
-                  ← Sebelumnya
-                </button>
-                <span className="text-xs font-semibold text-[#0F172A]">
-                  Halaman {page} / {pageCount}
-                </span>
-                <button
-                  type="button"
-                  disabled={page === pageCount}
-                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                  className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#C8102E] hover:text-[#C8102E] disabled:opacity-40"
-                >
-                  Berikutnya →
-                </button>
-              </div>
-            </footer>
+            <PaginationBar
+              page={page}
+              totalPages={pageCount}
+              totalItems={pagination.total}
+              currentCount={rows.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+            />
           </>
         )}
       </div>
