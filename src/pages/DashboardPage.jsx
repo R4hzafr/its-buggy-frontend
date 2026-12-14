@@ -1,9 +1,40 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, unwrap } from "../lib/api";
 import StatusBadge from "../components/StatusBadge";
 
 const REFRESH_MS = 5000;
+
+const DUMMY_TRACKING_BUGGIES = [
+  {
+    id: 1,
+    kodeUnit: "B-01",
+    namaBuggy: "Buggy Merah",
+    statusAktif: true,
+    stops: ["Gerbang Utama ITS", "Rektorat", "Perpustakaan Pusat", "Dep. TI", "Teknik Elektro"],
+  },
+  {
+    id: 2,
+    kodeUnit: "B-02",
+    namaBuggy: "Buggy Biru",
+    statusAktif: true,
+    stops: ["Dep. TI", "Perpustakaan Pusat", "Student Center", "Masjid Manarul Ilmi", "Asrama"],
+  },
+  {
+    id: 3,
+    kodeUnit: "B-03",
+    namaBuggy: "Buggy Hijau",
+    statusAktif: true,
+    stops: ["Gerbang Utama ITS", "Rektorat", "Masjid Manarul Ilmi", "Student Center", "Asrama"],
+  },
+  {
+    id: 4,
+    kodeUnit: "B-04",
+    namaBuggy: "Buggy Kuning",
+    statusAktif: true,
+    stops: ["Dep. TI", "Teknik Elektro", "Perpustakaan Pusat"],
+  },
+];
 
 function listFrom(body) {
   const value = unwrap(body);
@@ -13,6 +44,14 @@ function listFrom(body) {
   return [];
 }
 
+function formatEta(seconds) {
+  if (seconds <= 10) return "Tiba sebentar lagi";
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (mins === 0) return `~${secs} detik lagi`;
+  return `~${mins} mnt ${secs} dtk lagi`;
+}
+
 export default function DashboardPage() {
   const [buggyOptions, setBuggyOptions] = useState([]);
   const [buggyId, setBuggyId] = useState("");
@@ -20,6 +59,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
+
+  // State simulasi posisi halte & ETA (detik) tiap unit buggy (dummy tanpa ubah skema DB)
+  const [trackingState, setTrackingState] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -83,6 +125,76 @@ export default function DashboardPage() {
     ? summary.logs
     : [];
 
+  // Gunakan ruteHalte asli dari database jika tersedia; fallback ke rute dummy jika DB belum tersambung
+  const trackedUnits = useMemo(() => {
+    if (buggies.length > 0) {
+      return buggies.map((b, idx) => {
+        const dbStops = (b.ruteHalte || [])
+          .map((r) => r.halte?.namaHalte || r.halte?.kodeHalte)
+          .filter(Boolean);
+        const fallbackStops = DUMMY_TRACKING_BUGGIES[idx % DUMMY_TRACKING_BUGGIES.length].stops;
+        return {
+          id: b.id,
+          kodeUnit: b.kodeUnit,
+          namaBuggy: b.namaBuggy,
+          statusAktif: b.statusAktif !== false,
+          stops: dbStops.length >= 2 ? dbStops : fallbackStops,
+        };
+      });
+    }
+    return DUMMY_TRACKING_BUGGIES;
+  }, [buggies]);
+
+  // Inisialisasi posisi awal & hitung mundur ETA tiap 1 detik
+  useEffect(() => {
+    setTrackingState((prev) => {
+      const next = { ...prev };
+      trackedUnits.forEach((u, idx) => {
+        if (!next[u.id]) {
+          next[u.id] = {
+            stopIdx: idx % u.stops.length,
+            etaSec: 75 + idx * 35,
+          };
+        }
+      });
+      return next;
+    });
+
+    const ticker = setInterval(() => {
+      setTrackingState((prev) => {
+        const next = { ...prev };
+        trackedUnits.forEach((u) => {
+          if (!u.statusAktif || u.stops.length < 2) return;
+          const cur = next[u.id] || { stopIdx: 0, etaSec: 90 };
+          if (cur.etaSec <= 1) {
+            next[u.id] = {
+              stopIdx: (cur.stopIdx + 1) % u.stops.length,
+              etaSec: 120,
+            };
+          } else {
+            next[u.id] = { ...cur, etaSec: cur.etaSec - 1 };
+          }
+        });
+        return next;
+      });
+    }, 1000);
+
+    return () => clearInterval(ticker);
+  }, [trackedUnits]);
+
+  const advanceStop = (unitId, totalStops) => {
+    setTrackingState((prev) => {
+      const cur = prev[unitId] || { stopIdx: 0, etaSec: 120 };
+      return {
+        ...prev,
+        [unitId]: {
+          stopIdx: (cur.stopIdx + 1) % totalStops,
+          etaSec: 120,
+        },
+      };
+    });
+  };
+
   const cards = [
     { label: "Total Pemesanan", value: totalPemesanan, tone: "border-slate-200 bg-white text-slate-900" },
     { label: "Diajukan", value: counts.DIAJUKAN, tone: "border-amber-200 bg-amber-50 text-amber-900" },
@@ -98,7 +210,7 @@ export default function DashboardPage() {
           <p className="text-sm font-medium text-sky-700">Pemantauan Real-Time</p>
           <h1 className="text-2xl font-bold text-slate-900">Dashboard Monitoring</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Ringkasan seluruh pemesanan dan ketersediaan slot kursi buggy (otomatis diperbarui tiap 5 detik).
+            Ringkasan seluruh pemesanan, simulasi posisi buggy, dan ketersediaan slot kursi (otomatis diperbarui tiap 5 detik).
           </p>
         </div>
 
@@ -158,6 +270,90 @@ export default function DashboardPage() {
               </div>
             ))}
           </div>
+
+          {/* Panel Simulasi Live Tracking Posisi Buggy & ETA */}
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Live Tracking Posisi Buggy &amp; Estimasi Tiba
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Simulasi pergerakan halte-ke-halte beserta estimasi waktu tiba di halte berikutnya.
+                </p>
+              </div>
+              <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">
+                Mode Simulasi Aktif
+              </span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {trackedUnits.map((unit) => {
+                const st = trackingState[unit.id] || { stopIdx: 0, etaSec: 120 };
+                const currentStop = unit.stops[st.stopIdx % unit.stops.length];
+                const nextStop = unit.stops[(st.stopIdx + 1) % unit.stops.length];
+                return (
+                  <div
+                    key={unit.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-xs font-bold text-sky-800">{unit.kodeUnit}</span>
+                        <span className="ml-2 font-semibold text-slate-900">{unit.namaBuggy}</span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!unit.statusAktif}
+                        onClick={() => advanceStop(unit.id, unit.stops.length)}
+                        className="rounded-md border border-sky-200 bg-white px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-40"
+                      >
+                        Lanjut halte →
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs border border-slate-200">
+                      <div>
+                        <span className="text-slate-500">Posisi saat ini: </span>
+                        <strong className="text-slate-900">{currentStop}</strong>
+                      </div>
+                      <div className="font-medium text-emerald-700">
+                        Menuju {nextStop} ·{" "}
+                        <span className="font-mono font-semibold">{formatEta(st.etaSec)}</span>
+                      </div>
+                    </div>
+
+                    {/* Visual Jalur Halte */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {unit.stops.map((stopName, i) => {
+                        const isCurrent = i === st.stopIdx % unit.stops.length;
+                        const isNext = i === (st.stopIdx + 1) % unit.stops.length;
+                        return (
+                          <div key={`${unit.id}-${stopName}-${i}`} className="flex items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs ${
+                                isCurrent
+                                  ? "bg-sky-700 font-semibold text-white shadow-sm"
+                                  : isNext
+                                  ? "border border-emerald-400 bg-emerald-50 font-medium text-emerald-800"
+                                  : "bg-slate-200/70 text-slate-600"
+                              }`}
+                            >
+                              {isCurrent && <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />}
+                              {stopName}
+                            </span>
+                            {i < unit.stops.length - 1 && (
+                              <span className="text-xs text-slate-400">→</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
           <div className="grid gap-6 lg:grid-cols-3">
             <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
