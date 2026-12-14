@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, unwrap } from "../lib/api";
+import { useAuth } from "../lib/auth";
 
 function listFrom(body) {
   const value = unwrap(body);
@@ -15,6 +16,7 @@ const fieldClass =
 
 export default function FormPemesananPage() {
   const navigate = useNavigate();
+  const { user, isSopir } = useAuth();
   const [buggies, setBuggies] = useState([]);
   const [halte, setHalte] = useState([]);
   const [resourceError, setResourceError] = useState("");
@@ -27,7 +29,7 @@ export default function FormPemesananPage() {
     halteTujuanId: "",
     namaPemesan: "",
     jumlahKursi: 1,
-    penumpang: [{ nama: "", nrp: "" }],
+    penumpang: [{ nama: "", nrp: !isSopir && user?.nrp ? user.nrp : "" }],
   });
 
   useEffect(() => {

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, unwrap } from "../lib/api";
 import StatusBadge from "../components/StatusBadge";
 import PaginationBar from "../components/PaginationBar";
+import { useAuth } from "../lib/auth";
 
 const PAGE_SIZE = 10;
 const STATUS_TABS = [
@@ -17,6 +18,7 @@ const fieldClass =
   "mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C8102E] focus:bg-white focus:ring-2 focus:ring-red-100";
 
 export default function DaftarPemesananPage() {
+  const { user, isSopir } = useAuth();
   const [rows, setRows] = useState([]);
   const [buggies, setBuggies] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
@@ -57,6 +59,7 @@ export default function DaftarPemesananPage() {
       if (search.trim()) params.set("search", search.trim());
       if (status !== "SEMUA") params.set("status", status);
       if (buggyId) params.set("buggyId", buggyId);
+      if (!isSopir && user?.nrp) params.set("nrp", user.nrp);
 
       try {
         const body = await api(`/pemesanan?${params}`);
@@ -80,7 +83,7 @@ export default function DaftarPemesananPage() {
         if (signal.active) setLoading(false);
       }
     },
-    [search, status, buggyId, sort, page]
+    [search, status, buggyId, sort, page, isSopir, user?.nrp]
   );
 
   useEffect(() => {

@@ -54,7 +54,7 @@ function formatEta(seconds) {
 }
 
 export default function DashboardPage() {
-  const { isSopir } = useAuth();
+  const { user, isSopir } = useAuth();
   const [buggyOptions, setBuggyOptions] = useState([]);
   const [buggyId, setBuggyId] = useState("");
   const [summary, setSummary] = useState(null);
@@ -80,7 +80,10 @@ export default function DashboardPage() {
     async (silent = false) => {
       if (!silent) setLoading(true);
       try {
-        const query = buggyId ? `?buggyId=${encodeURIComponent(buggyId)}` : "";
+        const params = new URLSearchParams();
+        if (buggyId) params.set("buggyId", buggyId);
+        if (!isSopir && user?.nrp) params.set("nrp", user.nrp);
+        const query = params.toString() ? `?${params.toString()}` : "";
         const body = await api(`/dashboard/summary${query}`);
         setSummary(unwrap(body));
         setError("");
@@ -91,7 +94,7 @@ export default function DashboardPage() {
         if (!silent) setLoading(false);
       }
     },
-    [buggyId]
+    [buggyId, isSopir, user?.nrp]
   );
 
   useEffect(() => {
