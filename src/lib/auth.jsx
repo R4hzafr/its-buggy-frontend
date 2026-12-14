@@ -2,6 +2,15 @@ import { createContext, useContext, useState } from "react";
 
 const STORAGE_KEY = "its_buggy_auth_user";
 const DEFAULT_PASSWORD = "12345678";
+const NRP_MIN = 5027251001;
+const NRP_MAX = 5027251129;
+
+// Daftar 129 NRP Mahasiswa TI ITS yang diizinkan login sebagai Penumpang (5027251001 - 5027251129)
+export const DAFTAR_NRP_MAHASISWA = Array.from(
+  { length: NRP_MAX - NRP_MIN + 1 },
+  (_, i) => String(NRP_MIN + i)
+);
+const NRP_SET = new Set(DAFTAR_NRP_MAHASISWA);
 
 const AuthContext = createContext(null);
 
@@ -35,17 +44,17 @@ export function AuthProvider({ children }) {
         username: "sopir",
         label: "Sopir / Operator",
       };
-    } else if (/^[0-9]{5,20}$/.test(id)) {
+    } else if (NRP_SET.has(id)) {
       nextUser = {
         role: "PENUMPANG",
         username: id,
         nrp: id,
-        label: `Penumpang (${id})`,
+        label: `Mahasiswa TI (${id})`,
       };
     } else {
       return {
         ok: false,
-        message: "Masukkan 'sopir' untuk POV Sopir atau NRP angka (5-20 digit), contoh: 5027251048.",
+        message: "NRP tidak terdaftar. Gunakan NRP 5027251001 – 5027251129 atau username 'sopir'.",
       };
     }
 

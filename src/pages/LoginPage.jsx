@@ -48,7 +48,7 @@ export default function LoginPage() {
         <div>
           <h2 className="text-lg font-bold text-[#0F172A]">Masuk ke Aplikasi</h2>
           <p className="mt-1 text-xs text-[#475569]">
-            Pilih POV <strong>Penumpang</strong> (login dengan NRP) atau <strong>Sopir / Operator</strong> (login dengan username <code className="font-mono font-semibold text-[#C8102E]">sopir</code>).
+            Pilih POV <strong>Penumpang</strong> (NRP <code className="font-mono font-semibold text-[#0F172A]">5027251001</code> – <code className="font-mono font-semibold text-[#0F172A]">5027251129</code>) atau <strong>Sopir / Operator</strong> (username <code className="font-mono font-semibold text-[#C8102E]">sopir</code>).
           </p>
         </div>
 
