@@ -44,65 +44,98 @@ export default function DetailPemesananPage() {
     }
   };
 
-  if (loading) return <p className="p-6 text-center text-slate-500">Memuat detail...</p>;
-  if (loadError)
+  if (loading) {
     return (
-      <main className="mx-auto max-w-3xl p-4">
-        <div className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+      <div className="p-10 text-center space-y-2">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-4 border-[#FDF2F4] border-t-[#C8102E]" />
+        <p className="text-sm text-[#475569]">Memuat detail pemesanan...</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-3">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-[#FDF2F4] p-4 text-sm text-[#9E0B22]"
+        >
           {loadError}
         </div>
-        <Link to="/pemesanan" className="mt-3 inline-block text-sky-700 underline">
-          ← Kembali ke daftar
+        <Link
+          to="/pemesanan"
+          className="inline-block text-sm font-semibold text-[#C8102E] hover:underline"
+        >
+          ← Kembali ke daftar pemesanan
         </Link>
-      </main>
+      </div>
     );
+  }
 
-  const penumpang = data.detailPenumpang || [];
+  const penumpang = data.detailPenumpang || data.penumpang || [];
   const logs = data.logTransaksi || data.logs || [];
   const btn =
-    "rounded-md px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
+    "rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-4">
-      <Link to="/pemesanan" className="text-sm text-sky-700 hover:underline">
-        ← Kembali ke daftar
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link
+        to="/pemesanan"
+        className="inline-block text-xs font-semibold text-[#C8102E] hover:text-[#9E0B22] hover:underline"
+      >
+        ← Kembali ke Daftar Pemesanan
       </Link>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold text-slate-800">Pemesanan #{data.id}</h1>
+      <section className="rounded-xl border border-[#E2E8F0] border-t-4 border-t-[#C8102E] bg-white p-5 sm:p-6 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+              Detail Reservasi
+            </p>
+            <h1 className="text-2xl font-extrabold text-[#0F172A]">
+              Pemesanan #{data.id}
+            </h1>
+          </div>
           <StatusBadge status={data.status} />
         </div>
 
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">Unit Buggy</dt>
-            <dd className="font-medium">
-              {data.buggy?.namaBuggy || data.buggy?.kodeBuggy || "-"}
+            <dt className="text-xs font-medium text-[#475569]">Unit Buggy</dt>
+            <dd className="mt-1">
+              <span className="inline-block rounded bg-[#C8102E] px-2.5 py-0.5 text-xs font-bold uppercase text-white">
+                {data.buggy?.namaBuggy || data.buggy?.kodeBuggy || data.buggy?.kodeUnit || "-"}
+              </span>
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Jumlah kursi</dt>
-            <dd className="font-medium">{data.jumlahKursi}</dd>
+            <dt className="text-xs font-medium text-[#475569]">Jumlah Kursi</dt>
+            <dd className="mt-1 font-bold text-[#0F172A]">{data.jumlahKursi} kursi</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Halte asal</dt>
-            <dd className="font-medium">
+            <dt className="text-xs font-medium text-[#475569]">Halte Asal</dt>
+            <dd className="mt-1 font-semibold text-[#0F172A]">
               {(data.halteAsal || data.halteNaik)?.namaHalte || "-"}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Halte tujuan</dt>
-            <dd className="font-medium">
+            <dt className="text-xs font-medium text-[#475569]">Halte Tujuan</dt>
+            <dd className="mt-1 font-semibold text-[#0F172A]">
               {(data.halteTujuan || data.halteTurun)?.namaHalte || "-"}
             </dd>
           </div>
           {data.buggy?.slotTersedia != null && (
             <div>
-              <dt className="text-slate-500">Slot tersedia saat ini</dt>
-              <dd className="font-medium">
-                {data.buggy.slotTersedia} / {data.buggy.kapasitasMaks ?? "-"}
+              <dt className="text-xs font-medium text-[#475569]">Slot Tersedia Saat Ini</dt>
+              <dd className="mt-1 font-semibold text-[#0F172A]">
+                {data.buggy.slotTersedia} / {data.buggy.kapasitasMaks ?? "-"} kursi
               </dd>
+            </div>
+          )}
+          {data.namaPemesan && (
+            <div>
+              <dt className="text-xs font-medium text-[#475569]">Nama Pemesan</dt>
+              <dd className="mt-1 font-semibold text-[#0F172A]">{data.namaPemesan}</dd>
             </div>
           )}
         </dl>
@@ -110,20 +143,20 @@ export default function DetailPemesananPage() {
         {actionError && (
           <div
             role="alert"
-            className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700"
+            className="mt-4 rounded-xl border border-red-200 bg-[#FDF2F4] p-3.5 text-sm text-[#9E0B22]"
           >
             <strong>Aksi dibatalkan (rollback):</strong> {actionError}
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4">
           {data.status === "DIAJUKAN" && (
             <>
               <button
                 type="button"
                 disabled={actionLoading}
                 onClick={() => doAction("setujui")}
-                className={`${btn} bg-emerald-600 hover:bg-emerald-700`}
+                className={`${btn} bg-[#15803D] hover:bg-emerald-800`}
               >
                 {actionLoading ? "Memproses..." : "Setujui"}
               </button>
@@ -131,7 +164,7 @@ export default function DetailPemesananPage() {
                 type="button"
                 disabled={actionLoading}
                 onClick={() => doAction("tolak")}
-                className={`${btn} bg-red-600 hover:bg-red-700`}
+                className={`${btn} bg-[#C8102E] hover:bg-[#9E0B22]`}
               >
                 Tolak
               </button>
@@ -142,40 +175,42 @@ export default function DetailPemesananPage() {
               type="button"
               disabled={actionLoading}
               onClick={() => doAction("selesai")}
-              className={`${btn} bg-sky-700 hover:bg-sky-800`}
+              className={`${btn} bg-[#C8102E] hover:bg-[#9E0B22]`}
             >
-              {actionLoading ? "Memproses..." : "Selesai (turun)"}
+              {actionLoading ? "Memproses..." : "Selesai (Turun)"}
             </button>
           )}
           {(data.status === "DITOLAK" || data.status === "SELESAI") && (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[#475569]">
               Pemesanan sudah final, tidak ada aksi tersedia.
             </p>
           )}
         </div>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="mb-3 text-lg font-semibold text-slate-800">
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-sm">
+        <h2 className="mb-3 text-base font-bold text-[#0F172A]">
           Daftar Anggota ({penumpang.length})
         </h2>
         {penumpang.length === 0 ? (
-          <p className="text-sm text-slate-500">Tidak ada data penumpang.</p>
+          <p className="text-sm text-[#475569]">Tidak ada data penumpang.</p>
         ) : (
           <table className="min-w-full text-left text-sm">
-            <thead className="text-slate-500">
+            <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase tracking-wider text-[#475569]">
               <tr>
-                <th className="py-2 pr-4">#</th>
-                <th className="py-2 pr-4">Nama</th>
-                <th className="py-2">NRP</th>
+                <th className="px-3 py-2.5 font-semibold">#</th>
+                <th className="px-3 py-2.5 font-semibold">Nama</th>
+                <th className="px-3 py-2.5 font-semibold">NRP</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E2E8F0]">
               {penumpang.map((p, i) => (
-                <tr key={p.id ?? i} className="border-t border-slate-100">
-                  <td className="py-2 pr-4">{i + 1}</td>
-                  <td className="py-2 pr-4">{p.namaPenumpang || p.nama || "-"}</td>
-                  <td className="py-2 font-mono">{p.nrp}</td>
+                <tr key={p.id ?? i}>
+                  <td className="px-3 py-2.5 text-[#475569]">{i + 1}</td>
+                  <td className="px-3 py-2.5 font-medium text-[#0F172A]">
+                    {p.namaPenumpang || p.nama}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-[#475569]">{p.nrp}</td>
                 </tr>
               ))}
             </tbody>
@@ -183,10 +218,10 @@ export default function DetailPemesananPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="mb-3 text-lg font-semibold text-slate-800">Riwayat Transaksi</h2>
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-sm">
+        <h2 className="mb-4 text-base font-bold text-[#0F172A]">Riwayat Transaksi</h2>
         <LogTimeline logs={logs} />
       </section>
-    </main>
+    </div>
   );
 }

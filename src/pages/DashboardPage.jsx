@@ -59,8 +59,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
-
-  // State simulasi posisi halte & ETA (detik) tiap unit buggy (dummy tanpa ubah skema DB)
   const [trackingState, setTrackingState] = useState({});
 
   useEffect(() => {
@@ -125,7 +123,6 @@ export default function DashboardPage() {
     ? summary.logs
     : [];
 
-  // Gunakan ruteHalte asli dari database jika tersedia; fallback ke rute dummy jika DB belum tersambung
   const trackedUnits = useMemo(() => {
     if (buggies.length > 0) {
       return buggies.map((b, idx) => {
@@ -145,7 +142,6 @@ export default function DashboardPage() {
     return DUMMY_TRACKING_BUGGIES;
   }, [buggies]);
 
-  // Inisialisasi posisi awal & hitung mundur ETA tiap 1 detik
   useEffect(() => {
     setTrackingState((prev) => {
       const next = { ...prev };
@@ -196,30 +192,54 @@ export default function DashboardPage() {
   };
 
   const cards = [
-    { label: "Total Pemesanan", value: totalPemesanan, tone: "border-slate-200 bg-white text-slate-900" },
-    { label: "Diajukan", value: counts.DIAJUKAN, tone: "border-amber-200 bg-amber-50 text-amber-900" },
-    { label: "Disetujui", value: counts.DISETUJUI, tone: "border-emerald-200 bg-emerald-50 text-emerald-900" },
-    { label: "Ditolak", value: counts.DITOLAK, tone: "border-red-200 bg-red-50 text-red-900" },
-    { label: "Selesai", value: counts.SELESAI, tone: "border-sky-200 bg-sky-50 text-sky-900" },
+    {
+      label: "Total Pemesanan",
+      value: totalPemesanan,
+      tone: "border-[#E2E8F0] border-t-4 border-t-[#C8102E] bg-white text-[#0F172A]",
+    },
+    {
+      label: "Diajukan",
+      value: counts.DIAJUKAN,
+      tone: "border-amber-200 bg-amber-50 text-[#B45309]",
+    },
+    {
+      label: "Disetujui",
+      value: counts.DISETUJUI,
+      tone: "border-emerald-200 bg-emerald-50 text-[#15803D]",
+    },
+    {
+      label: "Ditolak",
+      value: counts.DITOLAK,
+      tone: "border-red-200 bg-[#FDF2F4] text-[#C8102E]",
+    },
+    {
+      label: "Selesai",
+      value: counts.SELESAI,
+      tone: "border-[#E2E8F0] bg-white text-[#475569]",
+    },
   ];
 
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-sky-700">Pemantauan Real-Time</p>
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard Monitoring</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Ringkasan seluruh pemesanan, simulasi posisi buggy, dan ketersediaan slot kursi (otomatis diperbarui tiap 5 detik).
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+            Pemantauan Real-Time
+          </p>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#0F172A]">
+            DASHBOARD MONITORING
+          </h1>
+          <p className="mt-1 text-sm text-[#475569]">
+            Ringkasan pemesanan, simulasi posisi buggy, dan ketersediaan slot kursi (auto-refresh 5 detik).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             aria-label="Filter unit buggy"
             value={buggyId}
             onChange={(e) => setBuggyId(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-red-100"
           >
             <option value="">Semua unit buggy</option>
             {buggyOptions.map((b) => (
@@ -233,56 +253,78 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => fetchSummary(false)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-semibold text-[#0F172A] hover:border-[#C8102E] hover:text-[#C8102E] transition-colors"
           >
-            Muat ulang
+            ↻ Muat ulang
           </button>
+
+          <Link
+            to="/pemesanan/tambah"
+            className="rounded-lg bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#9E0B22] transition-colors"
+          >
+            + Pesan Buggy
+          </Link>
         </div>
       </header>
 
-      <div className="flex items-center justify-between text-xs text-slate-500">
-        <span>Auto-refresh aktif (interval 5 detik)</span>
+      <div className="flex items-center justify-between text-xs text-[#475569]">
+        <span className="inline-flex items-center gap-1.5 font-medium text-[#15803D]">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#15803D]" />
+          Auto-refresh aktif (interval 5 detik)
+        </span>
         <span>
           Terakhir diperbarui:{" "}
-          {lastUpdated
-            ? lastUpdated.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-            : "-"}
+          <strong className="text-[#0F172A]">
+            {lastUpdated
+              ? lastUpdated.toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })
+              : "-"}
+          </strong>
         </span>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-[#FDF2F4] p-4 text-sm text-[#9E0B22]"
+        >
           Gagal memuat ringkasan dashboard: {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Memuat data dashboard...
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center space-y-2 shadow-sm">
+          <div className="inline-block h-6 w-6 animate-spin rounded-full border-4 border-[#FDF2F4] border-t-[#C8102E]" />
+          <p className="text-sm text-[#475569]">Memuat data dashboard...</p>
         </div>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {cards.map((card) => (
-              <div key={card.label} className={`rounded-xl border p-4 ${card.tone}`}>
-                <p className="text-xs font-medium uppercase tracking-wide opacity-80">{card.label}</p>
-                <p className="mt-2 text-3xl font-bold tabular-nums">{card.value}</p>
+              <div key={card.label} className={`rounded-xl border p-4 shadow-sm ${card.tone}`}>
+                <p className="text-xs font-semibold uppercase tracking-wide opacity-85">
+                  {card.label}
+                </p>
+                <p className="mt-2 text-3xl font-extrabold tabular-nums">{card.value}</p>
               </div>
             ))}
           </div>
 
           {/* Panel Simulasi Live Tracking Posisi Buggy & ETA */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <section className="rounded-xl border border-[#E2E8F0] border-t-4 border-t-[#C8102E] bg-white p-5 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">
+                <h2 className="text-lg font-bold text-[#0F172A]">
                   Live Tracking Posisi Buggy &amp; Estimasi Tiba
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#475569]">
                   Simulasi pergerakan halte-ke-halte beserta estimasi waktu tiba di halte berikutnya.
                 </p>
               </div>
-              <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">
+              <span className="rounded-full border border-red-200 bg-[#FDF2F4] px-3 py-1 text-xs font-semibold text-[#C8102E]">
                 Mode Simulasi Aktif
               </span>
             </div>
@@ -295,51 +337,58 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={unit.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="font-mono text-xs font-bold text-sky-800">{unit.kodeUnit}</span>
-                        <span className="ml-2 font-semibold text-slate-900">{unit.namaBuggy}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-[#C8102E] px-2 py-0.5 font-mono text-xs font-bold text-white">
+                          {unit.kodeUnit}
+                        </span>
+                        <span className="font-bold text-[#0F172A]">{unit.namaBuggy}</span>
                       </div>
                       <button
                         type="button"
                         disabled={!unit.statusAktif}
                         onClick={() => advanceStop(unit.id, unit.stops.length)}
-                        className="rounded-md border border-sky-200 bg-white px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-40"
+                        className="rounded-lg border border-[#C8102E] bg-white px-2.5 py-1 text-xs font-semibold text-[#C8102E] hover:bg-[#FDF2F4] disabled:opacity-40 transition-colors"
                       >
                         Lanjut halte →
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs border border-slate-200">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs">
                       <div>
-                        <span className="text-slate-500">Posisi saat ini: </span>
-                        <strong className="text-slate-900">{currentStop}</strong>
+                        <span className="text-[#475569]">Posisi saat ini: </span>
+                        <strong className="text-[#0F172A]">{currentStop}</strong>
                       </div>
-                      <div className="font-medium text-emerald-700">
+                      <div className="font-semibold text-[#15803D]">
                         Menuju {nextStop} ·{" "}
-                        <span className="font-mono font-semibold">{formatEta(st.etaSec)}</span>
+                        <span className="font-mono font-bold">{formatEta(st.etaSec)}</span>
                       </div>
                     </div>
 
-                    {/* Visual Jalur Halte */}
+                    {/* Visual Jalur Halte: Posisi bus disorot Merah (#C8102E) */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       {unit.stops.map((stopName, i) => {
                         const isCurrent = i === st.stopIdx % unit.stops.length;
                         const isNext = i === (st.stopIdx + 1) % unit.stops.length;
                         return (
-                          <div key={`${unit.id}-${stopName}-${i}`} className="flex items-center gap-1.5">
+                          <div
+                            key={`${unit.id}-${stopName}-${i}`}
+                            className="flex items-center gap-1.5"
+                          >
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs ${
                                 isCurrent
-                                  ? "bg-sky-700 font-semibold text-white shadow-sm"
+                                  ? "bg-[#C8102E] font-semibold text-white shadow-sm"
                                   : isNext
-                                  ? "border border-emerald-400 bg-emerald-50 font-medium text-emerald-800"
-                                  : "bg-slate-200/70 text-slate-600"
+                                  ? "border border-emerald-300 bg-emerald-50 font-medium text-[#15803D]"
+                                  : "bg-slate-200/70 text-[#475569]"
                               }`}
                             >
-                              {isCurrent && <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />}
+                              {isCurrent && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                              )}
                               {stopName}
                             </span>
                             {i < unit.stops.length - 1 && (
@@ -356,43 +405,64 @@ export default function DashboardPage() {
           </section>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm lg:col-span-2">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-slate-900">Ketersediaan Slot Armada Buggy</h2>
-                <Link to="/buggy" className="text-sm font-medium text-sky-700 hover:underline">
+                <h2 className="text-lg font-bold text-[#0F172A]">
+                  Ketersediaan Slot Armada Buggy
+                </h2>
+                <Link
+                  to="/buggy"
+                  className="text-xs font-semibold text-[#C8102E] hover:underline"
+                >
                   Kelola armada →
                 </Link>
               </div>
 
               {buggies.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">Belum ada data unit buggy.</p>
+                <p className="py-6 text-center text-sm text-[#475569]">
+                  Belum ada data unit buggy.
+                </p>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {buggies.map((b) => {
                     const maks = Number(b.kapasitasMaks || 0);
                     const sisa = Number(b.slotTersedia ?? 0);
                     const terisi = Math.max(0, maks - sisa);
                     const pct = maks > 0 ? Math.min(100, Math.round((terisi / maks) * 100)) : 0;
+                    const isFull = b.statusAktif !== false && sisa === 0;
                     return (
-                      <div key={b.id} className="rounded-lg border border-slate-100 bg-slate-50 p-3.5">
+                      <div
+                        key={b.id}
+                        className={`rounded-xl border p-3.5 ${
+                          isFull
+                            ? "border-[#C8102E] bg-[#FDF2F4]"
+                            : "border-[#E2E8F0] bg-[#F8FAFC]"
+                        }`}
+                      >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="font-mono text-xs font-semibold text-sky-800">{b.kodeUnit}</span>
-                            <span className="ml-2 font-semibold text-slate-900">{b.namaBuggy}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="rounded bg-[#C8102E] px-2 py-0.5 font-mono text-xs font-bold text-white">
+                              {b.kodeUnit}
+                            </span>
+                            <span className="font-bold text-[#0F172A]">{b.namaBuggy}</span>
                           </div>
                           <div className="flex items-center gap-2 text-xs">
                             <span
-                              className={`rounded-full px-2 py-0.5 font-medium ${
+                              className={`rounded-full px-2.5 py-0.5 font-semibold ${
                                 b.statusAktif === false
-                                  ? "bg-slate-200 text-slate-600"
+                                  ? "bg-slate-200 text-[#475569]"
                                   : sisa === 0
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-emerald-100 text-emerald-700"
+                                  ? "bg-[#C8102E] text-white"
+                                  : "bg-emerald-50 border border-emerald-200 text-[#15803D]"
                               }`}
                             >
-                              {b.statusAktif === false ? "Nonaktif" : sisa === 0 ? "Penuh" : `${sisa} slot kosong`}
+                              {b.statusAktif === false
+                                ? "Nonaktif"
+                                : sisa === 0
+                                ? "Penuh"
+                                : `${sisa} slot kosong`}
                             </span>
-                            <span className="font-mono text-slate-600">
+                            <span className="font-mono text-[#475569]">
                               Terisi {terisi}/{maks}
                             </span>
                           </div>
@@ -400,7 +470,11 @@ export default function DashboardPage() {
                         <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                           <div
                             className={`h-full rounded-full transition-all ${
-                              sisa === 0 ? "bg-red-600" : pct >= 70 ? "bg-amber-500" : "bg-sky-600"
+                              sisa === 0
+                                ? "bg-[#C8102E]"
+                                : pct >= 70
+                                ? "bg-[#B45309]"
+                                : "bg-[#15803D]"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -412,36 +486,45 @@ export default function DashboardPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-slate-900">Aktivitas Terbaru</h2>
-                <Link to="/pemesanan" className="text-sm font-medium text-sky-700 hover:underline">
+                <h2 className="text-lg font-bold text-[#0F172A]">Aktivitas Terbaru</h2>
+                <Link
+                  to="/pemesanan"
+                  className="text-xs font-semibold text-[#C8102E] hover:underline"
+                >
                   Lihat semua
                 </Link>
               </div>
 
               {recentLogs.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">Belum ada log transaksi.</p>
+                <p className="py-6 text-center text-sm text-[#475569]">
+                  Belum ada log transaksi.
+                </p>
               ) : (
-                <ul className="divide-y divide-slate-100 text-sm">
+                <ul className="divide-y divide-[#E2E8F0] text-sm">
                   {recentLogs.map((log) => (
                     <li key={log.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex items-center justify-between gap-2">
                         <Link
                           to={`/pemesanan/${log.pemesananId}`}
-                          className="font-semibold text-sky-700 hover:underline"
+                          className="font-bold text-[#C8102E] hover:underline"
                         >
                           Pesanan #{log.pemesananId}
                         </Link>
                         <StatusBadge status={log.aksi} />
                       </div>
                       {log.pemesanan?.namaPemesan && (
-                        <p className="mt-0.5 text-xs text-slate-700">{log.pemesanan.namaPemesan}</p>
+                        <p className="mt-0.5 text-xs font-medium text-[#0F172A]">
+                          {log.pemesanan.namaPemesan}
+                        </p>
                       )}
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-[#475569]">
                         {log.keterangan || "Perubahan status"} · Slot:{" "}
-                        {log.perubahanSlot > 0 ? `+${log.perubahanSlot}` : log.perubahanSlot ?? 0} (sisa{" "}
-                        {log.sisaSlotAkhir ?? "-"})
+                        {log.perubahanSlot > 0
+                          ? `+${log.perubahanSlot}`
+                          : log.perubahanSlot ?? 0}{" "}
+                        (sisa {log.sisaSlotAkhir ?? "-"})
                       </p>
                       <time className="mt-1 block text-[11px] text-slate-400">
                         {log.createdAt

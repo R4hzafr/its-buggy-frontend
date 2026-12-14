@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, unwrap } from "../lib/api";
 
 const fieldClass =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100";
+  "mt-1 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#C8102E] focus:bg-white focus:ring-2 focus:ring-red-100";
 
 const EMPTY_FORM = {
   kodeUnit: "",
@@ -147,23 +147,30 @@ export default function KelolaBuggyPage() {
     <section className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-sky-700">Master Data</p>
-          <h1 className="text-2xl font-bold text-slate-900">Kelola Armada Buggy &amp; Rute Halte</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#C8102E]">
+            Master Data • Routes &amp; Fleet
+          </p>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#0F172A]">
+            KELOLA ARMADA BUGGY &amp; RUTE HALTE
+          </h1>
+          <p className="mt-1 text-sm text-[#475569]">
             Atur unit buggy car, kapasitas kursi, dan daftar halte yang dilalui (relasi Many-to-Many).
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
+          className="rounded-lg bg-[#C8102E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#9E0B22] transition-colors"
         >
-          + Tambah buggy
+          + Tambah Buggy
         </button>
       </header>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-[#FDF2F4] p-4 text-sm text-[#9E0B22]"
+        >
           {error}
         </div>
       )}
@@ -171,29 +178,32 @@ export default function KelolaBuggyPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-xl border border-sky-200 bg-white p-5 shadow-sm"
+          className="space-y-4 rounded-xl border border-[#E2E8F0] border-t-4 border-t-[#C8102E] bg-white p-5 shadow-sm"
         >
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
+            <h2 className="text-base font-bold text-[#0F172A]">
               {editingId ? "Edit Unit Buggy" : "Tambah Unit Buggy Baru"}
             </h2>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="text-sm text-slate-500 hover:text-slate-700"
+              className="text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
             >
-              Tutup
+              ✕ Tutup
             </button>
           </div>
 
           {formError && (
-            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-[#FDF2F4] p-3 text-sm text-[#9E0B22]"
+            >
               {formError}
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-xs font-semibold text-[#475569]">
               Kode Unit
               <input
                 required
@@ -203,17 +213,17 @@ export default function KelolaBuggyPage() {
                 className={fieldClass}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-xs font-semibold text-[#475569]">
               Nama Buggy
               <input
                 required
                 value={form.namaBuggy}
                 onChange={(e) => setForm((p) => ({ ...p, namaBuggy: e.target.value }))}
-                placeholder="Contoh: Buggy Putih"
+                placeholder="Contoh: Buggy Merah"
                 className={fieldClass}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-xs font-semibold text-[#475569]">
               Kapasitas Maks
               <input
                 type="number"
@@ -221,12 +231,14 @@ export default function KelolaBuggyPage() {
                 max="30"
                 required
                 value={form.kapasitasMaks}
-                onChange={(e) => setForm((p) => ({ ...p, kapasitasMaks: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, kapasitasMaks: Number(e.target.value) }))
+                }
                 className={fieldClass}
               />
             </label>
             {editingId ? (
-              <label className="text-sm font-medium text-slate-700">
+              <label className="text-xs font-semibold text-[#475569]">
                 Slot Tersedia
                 <input
                   type="number"
@@ -234,33 +246,35 @@ export default function KelolaBuggyPage() {
                   max={form.kapasitasMaks}
                   required
                   value={form.slotTersedia}
-                  onChange={(e) => setForm((p) => ({ ...p, slotTersedia: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, slotTersedia: Number(e.target.value) }))
+                  }
                   className={fieldClass}
                 />
               </label>
             ) : (
-              <div className="flex items-end pb-2 text-xs text-slate-500">
+              <div className="flex items-end pb-2 text-xs text-[#475569]">
                 Slot awal otomatis mengikuti kapasitas maksimal.
               </div>
             )}
           </div>
 
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-[#0F172A]">
             <input
               type="checkbox"
               checked={form.statusAktif}
               onChange={(e) => setForm((p) => ({ ...p, statusAktif: e.target.checked }))}
-              className="h-4 w-4 rounded border-slate-300 text-sky-700"
+              className="h-4 w-4 rounded border-[#E2E8F0] accent-[#C8102E]"
             />
             Armada aktif beroperasi
           </label>
 
           <div>
-            <p className="text-sm font-medium text-slate-700">
+            <p className="text-xs font-semibold text-[#475569]">
               Rute Halte yang Dilewati (urut sesuai pilihan)
             </p>
             {halteList.length === 0 ? (
-              <p className="mt-1 text-xs text-slate-500">Belum ada data halte.</p>
+              <p className="mt-1 text-xs text-[#475569]">Belum ada data halte.</p>
             ) : (
               <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {halteList.map((h) => {
@@ -269,10 +283,10 @@ export default function KelolaBuggyPage() {
                   return (
                     <label
                       key={h.id}
-                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
                         checked
-                          ? "border-sky-500 bg-sky-50 text-sky-900"
-                          : "border-slate-200 bg-white text-slate-700"
+                          ? "border-[#C8102E] bg-[#FDF2F4] text-[#9E0B22]"
+                          : "border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#C8102E]"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -280,12 +294,12 @@ export default function KelolaBuggyPage() {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleHalte(h.id)}
-                          className="h-4 w-4 rounded border-slate-300"
+                          className="h-4 w-4 rounded border-[#E2E8F0] accent-[#C8102E]"
                         />
-                        <span>{h.namaHalte}</span>
+                        <span className="font-medium">{h.namaHalte}</span>
                       </span>
                       {checked && (
-                        <span className="rounded bg-sky-700 px-1.5 py-0.5 font-mono text-xs text-white">
+                        <span className="rounded bg-[#C8102E] px-1.5 py-0.5 font-mono text-xs font-bold text-white">
                           #{idx + 1}
                         </span>
                       )}
@@ -296,18 +310,18 @@ export default function KelolaBuggyPage() {
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-[#E2E8F0] pt-3">
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-semibold text-[#475569] hover:bg-[#F8FAFC]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
+              className="rounded-lg bg-[#C8102E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9E0B22] disabled:opacity-50"
             >
               {saving ? "Menyimpan..." : editingId ? "Simpan perubahan" : "Tambah buggy"}
             </button>
@@ -315,18 +329,23 @@ export default function KelolaBuggyPage() {
         </form>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
         {loading ? (
-          <p className="p-8 text-center text-sm text-slate-500">Memuat data armada buggy...</p>
+          <div className="p-10 text-center space-y-2">
+            <div className="inline-block h-6 w-6 animate-spin rounded-full border-4 border-[#FDF2F4] border-t-[#C8102E]" />
+            <p className="text-sm text-[#475569]">Memuat data armada buggy...</p>
+          </div>
         ) : buggies.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="font-semibold text-slate-800">Belum ada armada buggy</p>
-            <p className="mt-1 text-sm text-slate-500">Klik tombol Tambah buggy untuk mulai menambahkan unit.</p>
+            <p className="font-semibold text-[#0F172A]">Belum ada armada buggy</p>
+            <p className="mt-1 text-sm text-[#475569]">
+              Klik tombol Tambah Buggy untuk mulai menambahkan unit.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#475569]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Unit</th>
                   <th className="px-4 py-3 font-semibold">Slot Kursi</th>
@@ -335,32 +354,34 @@ export default function KelolaBuggyPage() {
                   <th className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {buggies.map((b) => {
                   const routes = [...(b.ruteHalte || [])].sort(
                     (a, c) => (a.urutanPemberhentian ?? 0) - (c.urutanPemberhentian ?? 0)
                   );
                   return (
-                    <tr key={b.id} className="hover:bg-slate-50">
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <span className="font-mono text-xs font-semibold text-sky-800">{b.kodeUnit}</span>
-                        <div className="font-medium text-slate-900">{b.namaBuggy}</div>
+                    <tr key={b.id} className="hover:bg-[#FDF2F4]/40 transition-colors">
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <span className="inline-block rounded bg-[#C8102E] px-2 py-0.5 font-mono text-xs font-bold text-white">
+                          {b.kodeUnit}
+                        </span>
+                        <div className="mt-1 font-semibold text-[#0F172A]">{b.namaBuggy}</div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-700">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono font-semibold text-[#0F172A]">
                         {b.slotTersedia} / {b.kapasitasMaks}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             b.statusAktif === false
-                              ? "bg-slate-200 text-slate-700"
-                              : "bg-emerald-100 text-emerald-800"
+                              ? "border border-[#E2E8F0] bg-slate-100 text-[#475569]"
+                              : "border border-emerald-200 bg-emerald-50 text-[#15803D]"
                           }`}
                         >
                           {b.statusAktif === false ? "Nonaktif" : "Aktif"}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         {routes.length === 0 ? (
                           <span className="text-xs text-slate-400">Belum ada rute</span>
                         ) : (
@@ -368,27 +389,30 @@ export default function KelolaBuggyPage() {
                             {routes.map((r, i) => (
                               <span
                                 key={r.id ?? `${b.id}-${i}`}
-                                className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+                                className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-xs text-[#0F172A]"
                               >
-                                {i + 1}. {r.halte?.namaHalte || r.halte?.kodeHalte || `Halte #${r.halteId}`}
+                                <strong className="text-[#C8102E]">{i + 1}.</strong>{" "}
+                                {r.halte?.namaHalte ||
+                                  r.halte?.kodeHalte ||
+                                  `Halte #${r.halteId}`}
                               </span>
                             ))}
                           </div>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right">
                         <div className="inline-flex gap-2">
                           <button
                             type="button"
                             onClick={() => openEdit(b)}
-                            className="font-semibold text-sky-700 hover:underline"
+                            className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:border-[#C8102E] hover:text-[#C8102E]"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(b)}
-                            className="font-semibold text-red-700 hover:underline"
+                            className="rounded-lg border border-red-200 bg-[#FDF2F4] px-2.5 py-1 text-xs font-semibold text-[#C8102E] hover:bg-red-100"
                           >
                             Hapus
                           </button>

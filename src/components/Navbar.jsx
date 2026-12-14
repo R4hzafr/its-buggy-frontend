@@ -1,23 +1,46 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from "react-router-dom";
 
-// TODO (Orang 4 - Issue #11): Lengkapi tampilan Navbar
 export default function Navbar() {
   const linkClass = ({ isActive }) =>
     isActive
-      ? 'px-3 py-1.5 rounded bg-blue-900 text-white text-sm font-medium'
-      : 'px-3 py-1.5 rounded text-slate-700 hover:bg-slate-200 text-sm font-medium';
+      ? "border-b-2 border-[#C8102E] px-1 py-4 text-sm font-semibold text-[#C8102E] whitespace-nowrap"
+      : "border-b-2 border-transparent px-1 py-4 text-sm font-medium text-[#475569] hover:text-[#0F172A] whitespace-nowrap transition-colors";
 
   return (
-    <nav className="bg-white border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-        <span className="font-bold text-blue-950">ITS Buggy Shuttle</span>
-        <div className="flex items-center gap-2">
-          <NavLink to="/" className={linkClass}>Dashboard</NavLink>
-          <NavLink to="/pemesanan" className={linkClass}>Pemesanan</NavLink>
-          <NavLink to="/buggy" className={linkClass}>Buggy</NavLink>
-          <NavLink to="/halte" className={linkClass}>Halte</NavLink>
-        </div>
+    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4">
+        <NavLink to="/" className="flex items-center gap-2.5 py-2.5 shrink-0">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#C8102E] text-sm font-extrabold text-white shadow-sm">
+            ITS
+          </span>
+          <div className="leading-tight">
+            <span className="block text-sm font-extrabold tracking-tight text-[#0F172A]">
+              BUGGY CAR <span className="text-[#C8102E]">ITS</span>
+            </span>
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-[#475569]">
+              ITS Campus Shuttle
+            </span>
+          </div>
+        </NavLink>
+
+        <nav className="flex items-center gap-5 overflow-x-auto">
+          <NavLink to="/" end className={linkClass}>
+            Dashboard
+          </NavLink>
+          <NavLink to="/pemesanan/tambah" className={linkClass}>
+            Pesan Shuttle
+          </NavLink>
+          <NavLink to="/pemesanan" end className={linkClass}>
+            Pemesanan
+          </NavLink>
+          <NavLink to="/buggy" className={linkClass}>
+            Buggy
+          </NavLink>
+          <NavLink to="/halte" className={linkClass}>
+            Halte
+          </NavLink>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
